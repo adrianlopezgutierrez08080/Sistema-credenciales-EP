@@ -1,0 +1,1031 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sistema de Credenciales Smart v3.0 - Autoguardado Fijo</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" crossorigin="anonymous"></script>
+    <style>
+        :root {
+            --bg-app: #f4f6fa;
+            --surface-card: #ffffff;
+            --surface-input: #f8fafc;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-ui: #e2e8f0;
+            --accent-purple: #5c55fe;
+            --accent-red: #ef4444;
+            --accent-green: #00c875;
+            --accent-whatsapp: #25d366;
+            
+            /* Credencial Defaults */
+            --card-text-color: #ffffff;
+            --card-bg-color: linear-gradient(180deg, #0f1626 0%, #070a12 100%);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-app);
+            color: var(--text-main);
+            padding: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 440px;
+            background: var(--surface-card);
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            padding: 24px 16px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            font-size: 1.7rem;
+            color: #0d1b3e;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        header p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* Selector de Pestañas */
+        .view-selector {
+            display: flex;
+            background: #eef2f6;
+            padding: 4px;
+            border-radius: 14px;
+            margin-bottom: 24px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 0.9rem;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn.active {
+            background: #ffffff;
+            color: #0f172a;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+        }
+
+        /* Bloque de Acceso de Seguridad */
+        .auth-box {
+            background: #ffffff;
+            border: 1px solid var(--border-ui);
+            border-radius: 20px;
+            padding: 24px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+            margin-bottom: 20px;
+        }
+
+        .auth-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #0d1b3e;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .panel-box {
+            background: #fdfdfd;
+            border: 1px solid var(--border-ui);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .panel-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: #0d1b3e;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-control {
+            width: 100%;
+            padding: 13px 16px;
+            border: 1px solid var(--border-ui);
+            border-radius: 12px;
+            font-size: 0.95rem;
+            background-color: var(--surface-input);
+            color: var(--text-main);
+            transition: all 0.2s ease;
+        }
+
+        .input-control:focus {
+            border-color: var(--accent-purple);
+            outline: none;
+            background-color: #ffffff;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-purple { background-color: var(--accent-purple); color: white; }
+        .btn-purple:hover { background-color: #4b44e3; }
+        .btn-red { background-color: var(--accent-red); color: white; margin-bottom: 16px; }
+        .btn-red:hover { background-color: #dc2626; }
+        .btn-secondary { background-color: #edf2f7; color: #475569; }
+        .btn-whatsapp { background-color: var(--accent-whatsapp); color: white; margin-bottom: 8px; }
+        .btn-whatsapp:hover { background-color: #1ebea5; }
+        .btn-code { background-color: #0f172a; color: #10b981; font-family: monospace; border: 1px solid #10b981; margin-top: 10px; }
+
+        /* Muestras de Plantillas */
+        .templates-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 16px;
+            max-height: 240px;
+            overflow-y: auto;
+            padding: 10px;
+            border: 1px solid var(--border-ui);
+            border-radius: 12px;
+            background: #f8fafc;
+        }
+
+        .template-option {
+            height: 60px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: bold;
+            text-align: center;
+            color: #fff;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.6);
+            transition: all 0.2s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            padding: 4px;
+        }
+
+        .template-option:hover { transform: scale(1.02); }
+        .template-option.selected { border-color: var(--accent-purple); box-shadow: 0 0 8px rgba(92, 85, 254, 0.4); }
+
+        /* Área de la Credencial */
+        .preview-area {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #f1f5f9;
+            padding: 20px 10px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            border: 1px dashed #cbd5e1;
+        }
+
+        #credential-card {
+            width: 215px;
+            height: 329px;
+            background: var(--card-bg-color);
+            border-radius: 14px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.25);
+            color: var(--card-text-color);
+        }
+
+        #card-template-layer {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .card-bg-layer {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            object-fit: cover; z-index: 2; display: none;
+            opacity: 1;
+        }
+
+        .card-header-layer {
+            width: 100%; height: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px 6px;
+            text-align: center;
+            flex-direction: column;
+        }
+
+        .card-header-layer h3 { font-size: 0.62rem; font-weight: 800; text-transform: uppercase; line-height: 1.1; width: 100%; }
+        .card-cct-text { font-size: 0.5rem; font-weight: 700; opacity: 0.8; margin-top: 1px; }
+
+        .status-badge {
+            background: var(--accent-green);
+            color: #000000 !important;
+            font-size: 0.45rem; font-weight: 900;
+            padding: 1px 6px; border-radius: 4px;
+            text-transform: uppercase; margin-top: 2px;
+        }
+
+        .draggable { position: absolute; user-select: none; touch-action: none; z-index: 5; cursor: default; }
+        .draggable.admin-editable { cursor: move !important; }
+        .escudo-left, .escudo-right { width: 35px; height: 35px; object-fit: contain; display: none; }
+
+        .photo-slot {
+            width: 90px;
+            height: 110px;
+            border: 1.5px solid currentColor;
+            background: #1e293b;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+        }
+        .photo-slot img { width: 100%; height: 100%; object-fit: cover; }
+
+        .card-movable-field {
+            text-align: center;
+            width: 195px;
+            word-wrap: break-word;
+            padding: 2px 4px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(2px);
+            -webkit-backdrop-filter: blur(2px);
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .info-name { font-size: 0.72rem; font-weight: 800; line-height: 1.1; }
+        .info-details { font-size: 0.52rem; font-weight: 600; opacity: 0.85; }
+        .info-massive-grade { font-size: 0.9rem; font-weight: 900; line-height: 1; }
+        .info-id { padding: 1px 5px; border-radius: 4px; display: inline-block; font-size: 0.52rem; font-family: monospace; }
+
+        .signature-container { display: flex; flex-direction: column; align-items: center; width: 85px; text-align: center; }
+        .signature-line { width: 100%; height: 20px; object-fit: contain; }
+        .signature-title { font-size: 0.4rem; opacity: 0.8; font-weight: 700; text-transform: uppercase; }
+        .director-name-display { font-size: 0.45rem; font-weight: 800; margin-top: 1px; }
+
+        .qr-container { width: 2.5cm; height: 2.5cm; background: white; padding: 4px; border-radius: 6px; display: flex; justify-content: center; align-items: center; }
+        #qrcode img, #qrcode canvas { width: 100% !important; height: 100% !important; }
+        
+        .card-address-layer { width: 195px; font-size: 8pt !important; font-weight: 600; opacity: 0.9; text-align: center; line-height: 1.2; word-wrap: break-word; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+
+        .modal-preview { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 100; display: flex; justify-content: center; align-items: center; padding: 16px; }
+        .modal-content { background: #ffffff; padding: 20px; border-radius: 20px; max-width: 360px; width: 100%; text-align: center; color: #000; }
+        #whatsapp-render-img { width: 100%; max-height: 55vh; object-fit: contain; border-radius: 12px; margin-bottom: 12px; box-shadow: 0 8px 20px rgba(0,0,0,0.3); }
+
+        .hidden { display: none !important; }
+        
+        .save-badge { text-align: center; font-size: 0.75rem; color: var(--accent-green); font-weight: bold; margin-bottom: 6px; display: flex; align-items: center; justify-content: center; gap: 5px; }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <header>
+            <h1>Sistema de Credenciales</h1>
+            <p>Panel de Gestión y Generación Automática</p>
+        </header>
+
+        <div class="save-badge">
+            ⚡ Autoguardado en Tiempo Real Activo
+        </div>
+
+        <button class="btn btn-red" onclick="saveAndCloseSession()">🔒 Guardar y Cerrar Sesión</button>
+
+        <div class="view-selector">
+            <button id="tab-admin" class="tab-btn active" onclick="showTabSystem('admin')">👤 Administrador</button>
+            <button id="tab-student" class="tab-btn" onclick="showTabSystem('student')">🎓 Vista Alumno</button>
+        </div>
+
+        <div id="auth-admin-block" class="auth-box">
+            <div class="auth-title">🔒 Acceso Administrador</div>
+            <div class="form-group">
+                <label>Contraseña de Acceso</label>
+                <input type="password" id="pass-admin" class="input-control" placeholder="Introduce la clave">
+            </div>
+            <button class="btn btn-purple" onclick="unlockAdminPanel()">Ingresar al Panel</button>
+        </div>
+
+        <div id="auth-student-block" class="auth-box hidden">
+            <div class="auth-title">🔒 Acceso Alumno</div>
+            <div class="form-group">
+                <label>Contraseña de Consulta</label>
+                <input type="password" id="pass-student" class="input-control" placeholder="Introduce la clave">
+            </div>
+            <button class="btn btn-purple" onclick="unlockStudentPanel()">Ingresar al Panel</button>
+        </div>
+
+        <div id="panel-admin" class="panel-box hidden">
+            <div class="panel-title">Ajustes de la Institución</div>
+            
+            <div class="form-group">
+                <label>Librería de Plantillas PVC (5.7cm x 8.7cm)</label>
+                <div class="templates-grid" id="templates-container">
+                    <div class="template-option" style="background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);" onclick="selectTemplateStyle(1)">01. Azul Clásico</div>
+                    <div class="template-option" style="background: #0d1b2a; background-image: radial-gradient(at 0% 0%, #064e3b 0, transparent 70%), radial-gradient(at 100% 100%, #1e3a8a 0, transparent 70%);" onclick="selectTemplateStyle(2)">02. Verde Tec</div>
+                    <div class="template-option" style="background: #4a0e17;" onclick="selectTemplateStyle(3)">03. Guinda Académico</div>
+                    <div class="template-option" style="background: linear-gradient(to bottom, #f9d423, #ff4e50);" onclick="selectTemplateStyle(4)">04. Naranja Fuego</div>
+                    <div class="template-option" style="background: linear-gradient(180deg, #6441a5 0%, #2a0845 100%);" onclick="selectTemplateStyle(5)">05. Violeta Curva</div>
+                    <div class="template-option" style="background: linear-gradient(to right, #928dab, #1f1c2c);" onclick="selectTemplateStyle(6)">06. Gris Ejecutivo</div>
+                    <div class="template-option" style="background: linear-gradient(135deg, #38ef7d, #11998e);" onclick="selectTemplateStyle(7)">07. Turquesa Vivo</div>
+                    <div class="template-option" style="background: linear-gradient(to top, #004e92, #000428);" onclick="selectTemplateStyle(8)">08. Sport Oro/Azul</div>
+                    <div class="template-option" style="background: linear-gradient(to bottom, #fee140 0%, #fa709a 100%); color: #000; text-shadow: none;" onclick="selectTemplateStyle(9)">09. Pastel Sunset</div>
+                    <div class="template-option" style="background: linear-gradient(to bottom, #414345, #232526);" onclick="selectTemplateStyle(10)">10. Dark Geométrico</div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Nombre del Colegio</label>
+                <input type="text" id="input-school" class="input-control" value="CENTRO DE ESTUDIOS SUPERIORES" oninput="updateCardText()">
+            </div>
+            <div class="form-group">
+                <label>CCT</label>
+                <input type="text" id="input-cct" class="input-control" value="CCT: 21EPR1234Z" oninput="updateCardText()">
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Color Letras</label>
+                    <input type="color" id="input-text-color" class="input-control" value="#ffffff" oninput="updateTextColor(this.value)">
+                </div>
+                <div class="form-group">
+                    <label>Fondo Base</label>
+                    <input type="color" id="input-bg-color" class="input-control" value="#0f1626" oninput="updateBgColor(this.value)">
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Estatus</label>
+                    <input type="text" id="input-status" class="input-control" value="ALUMNO ACTIVO" oninput="updateCardText()">
+                </div>
+                <div class="form-group">
+                    <label>Director</label>
+                    <input type="text" id="input-director" class="input-control" value="Prof. Alejandro Ramos" oninput="updateCardText()">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Imagen de Fondo</label>
+                <input type="file" class="input-control" accept="image/*" onchange="uploadImage(this, 'card-bg')">
+            </div>
+            <div class="form-group">
+                <label>Transparencia Fondo (<span id="opacity-val">100</span>%)</label>
+                <input type="range" id="input-bg-opacity" min="0" max="100" value="100" class="input-control" style="padding:0;" oninput="updateBgOpacity(this.value)">
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Escudo Izq.</label>
+                    <input type="file" class="input-control" accept="image/*" onchange="uploadImage(this, 'esc-left')">
+                </div>
+                <div class="form-group">
+                    <label>Escudo Der.</label>
+                    <input type="file" class="input-control" accept="image/*" onchange="uploadImage(this, 'esc-right')">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Firma Directiva</label>
+                <input type="file" class="input-control" accept="image/*" onchange="uploadImage(this, 'signature')">
+            </div>
+            <div class="form-group">
+                <label>Dirección (Max 4 renglones)</label>
+                <input type="text" id="input-address" class="input-control" value="Av. Central #123, Col. Centro, C.P. 72000, Puebla, Puebla." oninput="updateCardText()">
+            </div>
+        </div>
+
+        <div id="panel-student" class="panel-box hidden">
+            <div class="panel-title">Datos del Estudiante</div>
+            <div class="form-group">
+                <label>Fotografía de Perfil</label>
+                <input type="file" class="input-control" accept="image/*" onchange="uploadImage(this, 'student-photo')">
+            </div>
+            <div class="form-group">
+                <label>Nombre Completo</label>
+                <input type="text" id="input-name" class="input-control" value="Adrián López Gutiérrez" oninput="updateCardText()">
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Semestre / Grupo</label>
+                    <input type="text" id="input-grade" class="input-control" value="6º Semestre A" oninput="updateCardText()">
+                </div>
+                <div class="form-group">
+                    <label>ID / Matrícula</label>
+                    <input type="text" id="input-id" class="input-control" value="ID: 2026-0982" oninput="updateCardText()">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Ciclo Activo</label>
+                <input type="text" id="input-cycle" class="input-control" value="Ciclo Escolar: 2025-2026" oninput="updateCardText()">
+            </div>
+            <div class="form-group">
+                <label>Enlace QR</label>
+                <input type="text" id="input-qr" class="input-control" value="https://smartcredential.com/verify/adrian" oninput="generateQRCode()">
+            </div>
+        </div>
+
+        <div class="preview-area">
+            <div id="credential-card">
+                <div id="card-template-layer"></div>
+                <img id="card-bg" class="card-bg-layer" src="" alt="Background">
+                
+                <div id="drag-header" class="draggable card-header-layer" style="top: 4px; left: 10px; width: 195px;">
+                    <h3 id="card-school-text">CENTRO DE ESTUDIOS SUPERIORES</h3>
+                    <span id="card-cct-display" class="card-cct-text">CCT: 21EPR1234Z</span>
+                    <span id="card-status-badge" class="status-badge">ALUMNO ACTIVO</span>
+                </div>
+
+                <img id="esc-left" class="draggable escudo-left" src="" alt="Escudo L" style="top: 4px; left: 4px;">
+                <img id="esc-right" class="draggable escudo-right" src="" alt="Escudo R" style="top: 4px; right: 4px;">
+
+                <div id="drag-photo" class="draggable photo-slot" style="top: 45px; left: 62px;">
+                    <img id="student-photo" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 24 24' fill='%2364748b'><path d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/></svg>" alt="User">
+                </div>
+
+                <div id="drag-field-name" class="draggable card-movable-field" style="top: 160px; left: 10px;">
+                    <p id="card-name" class="info-name">Adrián López Gutiérrez</p>
+                </div>
+
+                <div id="drag-field-cycle" class="draggable card-movable-field" style="top: 184px; left: 10px;">
+                    <p id="card-cycle" class="info-details">Ciclo Escolar: 2025-2026</p>
+                </div>
+
+                <div id="drag-field-grade" class="draggable card-movable-field" style="top: 206px; left: 10px;">
+                    <div id="card-grade" class="info-massive-grade">6º Semestre A</div>
+                </div>
+
+                <div id="drag-field-id" class="draggable card-movable-field" style="top: 228px; left: 10px;">
+                    <div id="card-id" class="info-id">ID: 2026-0982</div>
+                </div>
+
+                <div id="drag-signature" class="draggable signature-container" style="top: 258px; left: 10px;">
+                    <img id="signature" class="signature-line" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='30'><line x1='10' y1='20' x2='90' y2='20' stroke='%23ffffff' stroke-width='1.5'/></svg>" alt="Sign">
+                    <span class="signature-title">Autorizado</span>
+                    <span id="card-director-display" class="director-name-display">Prof. Alejandro Ramos</span>
+                </div>
+
+                <div id="drag-qr" class="draggable qr-container" style="top: 250px; right: 10px;">
+                    <div id="qrcode"></div>
+                </div>
+                
+                <div id="drag-address" class="draggable card-address-layer" style="top: 298px; left: 10px;">
+                    <span id="card-address">Av. Central #123, Col. Centro, C.P. 72000, Puebla, Puebla.</span>
+                </div>
+            </div>
+        </div>
+
+        <button class="btn btn-purple" onclick="renderAndPreview()">Visualizar Impresión</button>
+        <button class="btn btn-code" onclick="exportCodeHTML()">💾 Descargar Código con Cambios Fijos</button>
+    </div>
+
+    <div id="preview-modal" class="modal-preview hidden">
+        <div class="modal-content">
+            <h2 style="font-size:1.1rem; margin-bottom:8px;">Resultado de Renderizado</h2>
+            <p style="color:var(--text-muted); font-size:0.8rem; margin-bottom:14px;">Elige una opción inferior o mantén presionada la imagen.</p>
+            <img id="whatsapp-render-img" src="" alt="Render Final">
+            
+            <button class="btn btn-whatsapp" onclick="shareToWhatsApp()">Enviar por WhatsApp</button>
+            <button class="btn btn-secondary" onclick="closeModal()">Cerrar Ventana</button>
+        </div>
+    </div>
+
+    <script>
+        let currentActiveTab = 'admin';
+        let isAdminAuthenticated = false;
+        let isStudentAuthenticated = false;
+        
+        let activeDragElement = null;
+        let startX, startY, initialLeft, initialTop;
+        let selectedTemplateId = 0;
+
+        const appStorageKey = 'smart_credential_v3_settings';
+
+        function selectTemplateStyle(id) {
+            selectedTemplateId = id;
+            const layer = document.getElementById('card-template-layer');
+            const bgImage = document.getElementById('card-bg');
+            
+            document.querySelectorAll('.template-option').forEach((opt, index) => {
+                if(index === (id - 1)) opt.classList.add('selected');
+                else opt.classList.remove('selected');
+            });
+
+            layer.removeAttribute('style');
+            layer.innerHTML = "";
+            bgImage.style.display = 'none';
+
+            let targetBgColor = '#0f1626';
+            let targetTextColor = '#ffffff';
+
+            switch(id) {
+                case 1:
+                    targetBgColor = 'linear-gradient(135deg, #0f2027, #203a43, #2c5364)';
+                    layer.setAttribute('style', 'background: rgba(255,255,255,0.03);');
+                    layer.innerHTML = `<div style="position:absolute; bottom:-50px; right:-50px; width:130px; height:130px; background:rgba(255,255,255,0.05); border-radius:50%;"></div>`;
+                    break;
+                case 2:
+                    targetBgColor = '#0d1b2a';
+                    layer.setAttribute('style', 'background-image: radial-gradient(at 0% 0%, #064e3b 0, transparent 70%), radial-gradient(at 100% 100%, #1e3a8a 0, transparent 70%);');
+                    break;
+                case 3:
+                    targetBgColor = '#4a0e17';
+                    layer.innerHTML = `<div style="position:absolute; top:0; left:0; width:100%; height:55px; background:#d62828; clip-path:polygon(0 0, 100% 0, 100% 70%, 0 100%);"></div>`;
+                    break;
+                case 4:
+                    targetBgColor = 'linear-gradient(to bottom, #f9d423, #ff4e50)';
+                    break;
+                case 5:
+                    targetBgColor = 'linear-gradient(180deg, #6441a5 0%, #2a0845 100%)';
+                    layer.innerHTML = `<div style="position:absolute; bottom:0; width:100%; height:75px; background:rgba(255,255,255,0.1); clip-path:polygon(0 40%, 100% 0, 100% 100%, 0 100%);"></div>`;
+                    break;
+                case 6:
+                    targetBgColor = 'linear-gradient(to right, #928dab, #1f1c2c)';
+                    break;
+                case 7:
+                    targetBgColor = 'linear-gradient(135deg, #38ef7d, #11998e)';
+                    break;
+                case 8:
+                    targetBgColor = 'linear-gradient(to top, #004e92, #000428)';
+                    layer.innerHTML = `<div style="position:absolute; top:0; left:-10%; width:120%; height:50px; background:#ffbc00; transform:skewY(-6deg);"></div>`;
+                    break;
+                case 9:
+                    targetBgColor = 'linear-gradient(to bottom, #fee140 0%, #fa709a 100%)';
+                    targetTextColor = '#000000';
+                    break;
+                case 10:
+                    targetBgColor = 'linear-gradient(to bottom, #414345, #232526)';
+                    layer.innerHTML = `<div style="position:absolute; bottom:0; left:0; width:100%; height:110px; background:#5c55fe; clip-path:polygon(100% 0, 0% 100%, 100% 100%); opacity:0.5;"></div>`;
+                    break;
+            }
+
+            document.getElementById('input-bg-color').value = targetBgColor.includes('linear') ? '#1e293b' : targetBgColor;
+            document.getElementById('input-text-color').value = targetTextColor;
+            
+            updateBgColor(targetBgColor);
+            updateTextColor(targetTextColor);
+            saveAllDataRealTime();
+        }
+
+        function initDragAndDrop() {
+            const card = document.getElementById('credential-card');
+            const draggables = card.querySelectorAll('.draggable');
+            draggables.forEach(el => {
+                el.addEventListener('mousedown', dragStart);
+                el.addEventListener('touchstart', dragStart, { passive: false });
+            });
+            window.addEventListener('mousemove', dragMove);
+            window.addEventListener('touchmove', dragMove, { passive: false });
+            window.addEventListener('mouseup', dragEnd);
+            window.addEventListener('touchend', dragEnd);
+        }
+
+        function dragStart(e) {
+            if (!isAdminAuthenticated || currentActiveTab !== 'admin') return;
+            activeDragElement = e.currentTarget;
+            activeDragElement.classList.add('admin-editable');
+            const clientX = e.type === 'touchstart' ? e.touches[0].clientX : e.clientX;
+            const clientY = e.type === 'touchstart' ? e.touches[0].clientY : e.clientY;
+            startX = clientX;
+            startY = clientY;
+            initialLeft = parseInt(activeDragElement.style.left) || activeDragElement.offsetLeft;
+            initialTop = parseInt(activeDragElement.style.top) || activeDragElement.offsetTop;
+            if (e.type === 'touchstart') e.preventDefault();
+        }
+
+        function dragMove(e) {
+            if (!activeDragElement) return;
+            const clientX = e.type === 'touchmove' ? e.touches[0].clientX : e.clientX;
+            const clientY = e.type === 'touchmove' ? e.touches[0].clientY : e.clientY;
+            const dx = clientX - startX;
+            const dy = clientY - startY;
+            let newLeft = initialLeft + dx;
+            let newTop = initialTop + dy;
+            const card = document.getElementById('credential-card');
+            const maxLeft = card.clientWidth - activeDragElement.clientWidth;
+            const maxTop = card.clientHeight - activeDragElement.clientHeight;
+            if (newLeft < 0) newLeft = 0;
+            if (newLeft > maxLeft) newLeft = maxLeft;
+            if (newTop < 0) newTop = 0;
+            if (newTop > maxTop) newTop = maxTop;
+            activeDragElement.style.left = newLeft + 'px';
+            activeDragElement.style.top = newTop + 'px';
+            e.preventDefault();
+        }
+
+        function dragEnd() {
+            if (activeDragElement) {
+                activeDragElement.classList.remove('admin-editable');
+                activeDragElement = null;
+                saveAllDataRealTime(); 
+            }
+        }
+
+        function updateDragCursors() {
+            document.querySelectorAll('.draggable').forEach(el => {
+                if (isAdminAuthenticated && currentActiveTab === 'admin') el.classList.add('admin-editable');
+                else el.classList.remove('admin-editable');
+            });
+        }
+
+        function showTabSystem(tab) {
+            currentActiveTab = tab;
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(`tab-${tab}`).classList.add('active');
+            hideAllPanels();
+            if (tab === 'admin') {
+                if (isAdminAuthenticated) document.getElementById('panel-admin').classList.remove('hidden');
+                else document.getElementById('auth-admin-block').classList.remove('hidden');
+            } else {
+                if (isStudentAuthenticated) document.getElementById('panel-student').classList.remove('hidden');
+                else document.getElementById('auth-student-block').classList.remove('hidden');
+            }
+            updateDragCursors();
+        }
+
+        function hideAllPanels() {
+            document.getElementById('auth-admin-block').classList.add('hidden');
+            document.getElementById('auth-student-block').classList.add('hidden');
+            document.getElementById('panel-admin').classList.add('hidden');
+            document.getElementById('panel-student').classList.add('hidden');
+        }
+
+        function unlockAdminPanel() {
+            if (document.getElementById('pass-admin').value === "5553") {
+                isAdminAuthenticated = true;
+                document.getElementById('auth-admin-block').classList.add('hidden');
+                document.getElementById('panel-admin').classList.remove('hidden');
+                updateDragCursors();
+            } else alert("Clave incorrecta.");
+        }
+
+        function unlockStudentPanel() {
+            if (document.getElementById('pass-student').value === "2311") {
+                isStudentAuthenticated = true;
+                document.getElementById('auth-student-block').classList.add('hidden');
+                document.getElementById('panel-student').classList.remove('hidden');
+                updateDragCursors();
+            } else alert("Clave incorrecta.");
+        }
+
+        function updateCardText() {
+            document.getElementById('card-school-text').innerText = document.getElementById('input-school').value;
+            document.getElementById('card-cct-display').innerText = document.getElementById('input-cct').value;
+            document.getElementById('card-status-badge').innerText = document.getElementById('input-status').value;
+            document.getElementById('card-address').innerText = document.getElementById('input-address').value;
+            document.getElementById('card-name').innerText = document.getElementById('input-name').value;
+            document.getElementById('card-cycle').innerText = document.getElementById('input-cycle').value;
+            document.getElementById('card-id').innerText = document.getElementById('input-id').value;
+            document.getElementById('card-grade').innerText = document.getElementById('input-grade').value;
+            document.getElementById('card-director-display').innerText = document.getElementById('input-director').value;
+            saveAllDataRealTime();
+        }
+
+        function updateBgOpacity(val) {
+            document.getElementById('opacity-val').innerText = val;
+            document.getElementById('card-bg').style.opacity = val / 100;
+            saveAllDataRealTime();
+        }
+
+        function updateTextColor(color) {
+            document.documentElement.style.setProperty('--card-text-color', color);
+            const card = document.getElementById('credential-card');
+            card.style.color = color;
+            card.querySelectorAll('p, span, h3, div:not(.qr-container):not(#qrcode)').forEach(el => {
+                if(!el.classList.contains('status-badge')) el.style.color = color;
+            });
+            card.querySelectorAll('.card-movable-field').forEach(f => f.style.borderColor = color + "40");
+            document.querySelector('.photo-slot').style.borderColor = color;
+            saveAllDataRealTime();
+        }
+
+        function updateBgColor(color) {
+            document.documentElement.style.setProperty('--card-bg-color', color);
+            document.getElementById('credential-card').style.background = color;
+            saveAllDataRealTime();
+        }
+
+        function uploadImage(input, targetId) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const target = document.getElementById(targetId);
+                    target.src = e.target.result;
+                    target.style.display = 'block';
+                    if(targetId === 'card-bg') {
+                        selectedTemplateId = 0;
+                        document.querySelectorAll('.template-option').forEach(o => o.classList.remove('selected'));
+                        document.getElementById('card-template-layer').innerHTML = "";
+                        document.getElementById('card-template-layer').removeAttribute('style');
+                    }
+                    saveAllDataRealTime();
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        let qrGenerator = new QRCode(document.getElementById("qrcode"), {
+            text: document.getElementById('input-qr').value,
+            width: 90, height: 90, colorDark : "#000000", colorLight : "#ffffff", correctLevel : QRCode.CorrectLevel.H
+        });
+
+        function generateQRCode() {
+            qrGenerator.clear();
+            qrGenerator.makeCode(document.getElementById('input-qr').value);
+            saveAllDataRealTime();
+        }
+
+        // --- SISTEMA DE PERSISTENCIA Y CONTINGENCIA LOCAL ---
+        function saveAllDataRealTime() {
+            const dataToSave = {
+                templateId: selectedTemplateId,
+                templateLayerHTML: document.getElementById('card-template-layer').innerHTML,
+                templateLayerStyle: document.getElementById('card-template-layer').getAttribute('style'),
+                inputs: {
+                    school: document.getElementById('input-school').value,
+                    cct: document.getElementById('input-cct').value,
+                    textColor: document.getElementById('input-text-color').value,
+                    bgColor: document.getElementById('input-bg-color').value,
+                    status: document.getElementById('input-status').value,
+                    director: document.getElementById('input-director').value,
+                    opacity: document.getElementById('input-bg-opacity').value,
+                    address: document.getElementById('input-address').value,
+                    studentName: document.getElementById('input-name').value,
+                    grade: document.getElementById('input-grade').value,
+                    idNum: document.getElementById('input-id').value,
+                    cycle: document.getElementById('input-cycle').value,
+                    qr: document.getElementById('input-qr').value
+                },
+                positions: {},
+                images: {
+                    bg: document.getElementById('card-bg').src,
+                    escLeft: document.getElementById('esc-left').src,
+                    escRight: document.getElementById('esc-right').src,
+                    signature: document.getElementById('signature').src,
+                    studentPhoto: document.getElementById('student-photo').src
+                }
+            };
+
+            document.querySelectorAll('.draggable').forEach(el => {
+                dataToSave.positions[el.id] = { top: el.style.top, left: el.style.left, display: el.style.display || 'block' };
+            });
+
+            localStorage.setItem(appStorageKey, JSON.stringify(dataToSave));
+        }
+
+        function loadAllDataRealTime() {
+            let storedData = null;
+            
+            if (window.InjectedBackupData) {
+                if (typeof window.InjectedBackupData === 'object') {
+                    storedData = JSON.stringify(window.InjectedBackupData);
+                } else {
+                    storedData = window.InjectedBackupData;
+                }
+                localStorage.setItem(appStorageKey, storedData);
+            } else {
+                storedData = localStorage.getItem(appStorageKey);
+            }
+
+            if (!storedData) return;
+            const parsed = JSON.parse(storedData);
+
+            if(parsed.inputs) {
+                document.getElementById('input-school').value = parsed.inputs.school || "";
+                document.getElementById('input-cct').value = parsed.inputs.cct || "";
+                document.getElementById('input-text-color').value = parsed.inputs.textColor || "#ffffff";
+                document.getElementById('input-bg-color').value = parsed.inputs.bgColor || "#0f1626";
+                document.getElementById('input-status').value = parsed.inputs.status || "";
+                document.getElementById('input-director').value = parsed.inputs.director || "";
+                document.getElementById('input-bg-opacity').value = parsed.inputs.opacity || "100";
+                document.getElementById('input-address').value = parsed.inputs.address || "";
+                document.getElementById('input-name').value = parsed.inputs.studentName || "";
+                document.getElementById('input-grade').value = parsed.inputs.grade || "";
+                document.getElementById('input-id').value = parsed.inputs.idNum || "";
+                document.getElementById('input-cycle').value = parsed.inputs.cycle || "";
+                document.getElementById('input-qr').value = parsed.inputs.qr || "";
+            }
+
+            if(parsed.templateId) {
+                selectedTemplateId = parsed.templateId;
+                const layer = document.getElementById('card-template-layer');
+                if(parsed.templateLayerHTML) layer.innerHTML = parsed.templateLayerHTML;
+                if(parsed.templateLayerStyle) layer.setAttribute('style', parsed.templateLayerStyle);
+                const opts = document.querySelectorAll('.template-option');
+                if(opts[selectedTemplateId - 1]) opts[selectedTemplateId - 1].classList.add('selected');
+            }
+
+            if(parsed.positions) {
+                Object.keys(parsed.positions).forEach(id => {
+                    const el = document.getElementById(id);
+                    if(el && parsed.positions[id]) {
+                        el.style.top = parsed.positions[id].top;
+                        el.style.left = parsed.positions[id].left;
+                    }
+                });
+            }
+
+            if(parsed.images) {
+                if(parsed.images.bg && !parsed.images.bg.includes('window.location') && parsed.images.bg !== "" && !parsed.images.bg.endsWith('undefined')) {
+                    document.getElementById('card-bg').src = parsed.images.bg;
+                    document.getElementById('card-bg').style.display = 'block';
+                }
+                if(parsed.images.escLeft && parsed.images.escLeft !== "" && !parsed.images.escLeft.endsWith('undefined')) {
+                    document.getElementById('esc-left').src = parsed.images.escLeft;
+                    document.getElementById('esc-left').style.display = 'block';
+                }
+                if(parsed.images.escRight && parsed.images.escRight !== "" && !parsed.images.escRight.endsWith('undefined')) {
+                    document.getElementById('esc-right').src = parsed.images.escRight;
+                    document.getElementById('esc-right').style.display = 'block';
+                }
+                if(parsed.images.signature) document.getElementById('signature').src = parsed.images.signature;
+                if(parsed.images.studentPhoto) document.getElementById('student-photo').src = parsed.images.studentPhoto;
+            }
+
+            updateCardText();
+            updateBgColor(document.getElementById('input-bg-color').value);
+            updateTextColor(document.getElementById('input-text-color').value);
+            updateBgOpacity(document.getElementById('input-bg-opacity').value);
+            generateQRCode();
+        }
+
+        function saveAndCloseSession() {
+            // 1. Guardar cambios actuales en almacenamiento local
+            saveAllDataRealTime();
+            
+            // 2. Revocar credenciales de autenticación por completo
+            isAdminAuthenticated = false;
+            isStudentAuthenticated = false;
+            
+            // 3. Limpiar los campos de contraseñas visualmente
+            document.getElementById('pass-admin').value = "";
+            document.getElementById('pass-student').value = "";
+            
+            // 4. Resetear la interfaz a las cajas de bloqueo vacías
+            showTabSystem(currentActiveTab);
+            
+            // 5. Compilar y descargar el archivo HTML limpio
+            exportCodeHTML();
+        }
+
+        // --- EXPORTADOR COMPILADOR DE DATOS FIJOS FIJO (Solución al error del string) ---
+        function exportCodeHTML() {
+            saveAllDataRealTime();
+
+            // Clonamos el documento base para editarlo limpiamente
+            let documentClone = document.documentElement.cloneNode(true);
+
+            // Remover cualquier script de backup inyectado previamente para no duplicarlo
+            const oldBackupScript = documentClone.querySelector('#injected-db-script');
+            if(oldBackupScript) oldBackupScript.remove();
+
+            // Forzar que los valores actuales queden fijos en los atributos 'value' de los inputs clonados
+            const inputIds = [
+                'input-school', 'input-cct', 'input-text-color', 'input-bg-color', 
+                'input-status', 'input-director', 'input-bg-opacity', 'input-address', 
+                'input-name', 'input-grade', 'input-id', 'input-cycle', 'input-qr'
+            ];
+            inputIds.forEach(id => {
+                const originEl = document.getElementById(id);
+                const cloneEl = documentClone.querySelector(`#${id}`);
+                if (originEl && cloneEl) {
+                    cloneEl.setAttribute('value', originEl.value);
+                }
+            });
+
+            // Sincronizar coordenadas exactas de los elementos arrastrables
+            document.querySelectorAll('.draggable').forEach(el => {
+                const cloneEl = documentClone.querySelector(`#${el.id}`);
+                if(cloneEl) {
+                    cloneEl.style.top = el.style.top;
+                    cloneEl.style.left = el.style.left;
+                }
+            });
+
+            // Sincronizar estilos reactivos de color y fondo al contenedor de la credencial
+            const originalCard = document.getElementById('credential-card');
+            const cloneCard = documentClone.querySelector('#credential-card');
+            if(originalCard && cloneCard) {
+                cloneCard.style.background = originalCard.style.background;
+                cloneCard.style.color = originalCard.style.color;
+            }
+
+            // Conseguimos el string HTML limpio
+            let finalHTMLContent = documentClone.outerHTML;
+            const databaseString = localStorage.getItem(appStorageKey);
+            
+            if(databaseString) {
+                // EVITAR REPLACEMETS ROTOs: Construimos la inyección usando arrays limpios para no romper la sintaxis del script nativo
+                const scriptOpening = '<script id="injected-db-script">window.InjectedBackupData = ' + databaseString + ';<\/script>';
+                finalHTMLContent = finalHTMLContent.replace("</body>", scriptOpening + "\n</body>");
+            }
+
+            const blob = new Blob([`<!DOCTYPE html>\n` + finalHTMLContent], { type: "text/html;charset=utf-8" });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            
+            const sanitizedId = document.getElementById('input-id').value.replace(/[^a-z0-9]/gi, '_');
+            link.download = `Sistema_Credenciales_${sanitizedId || 'Smart'}.html`;
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        let globalBlobImage = null;
+
+        function renderAndPreview() {
+            const card = document.getElementById('credential-card');
+            html2canvas(card, { useCORS: true, scale: 3, backgroundColor: null }).then(canvas => {
+                const imgDataUrl = canvas.toDataURL('image/jpeg', 0.9);
+                document.getElementById('whatsapp-render-img').src = imgDataUrl;
+                fetch(imgDataUrl).then(res => res.blob()).then(blob => { globalBlobImage = blob; });
+                document.getElementById('preview-modal').classList.remove('hidden');
+            });
+        }
+
+        function shareToWhatsApp() {
+            if (!globalBlobImage) return alert("Procesando imagen...");
+            const file = new File([globalBlobImage], "credencial.jpg", { type: "image/jpeg" });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                navigator.share({ files: [file], title: 'Credencial Escolar' });
+            } else {
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(file);
+                link.download = "credencial.jpg";
+                link.click();
+                alert("Descargado. Adjúntalo manualmente en WhatsApp.");
+            }
+        }
+
+        function closeModal() { document.getElementById('preview-modal').classList.add('hidden'); }
+        
+        // Inicialización
+        initDragAndDrop();
+        window.addEventListener('DOMContentLoaded', () => { loadAllDataRealTime(); });
+    </script>
+</body>
+</html>
